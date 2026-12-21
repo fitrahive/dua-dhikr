@@ -25,6 +25,11 @@ export const categories = (app: FastifyInstance) => {
 export const list = (app: FastifyInstance) => {
   return (request: FastifyRequest<{ Params: { slug: string } }>, reply: FastifyReply) => {
     const language = request.languages()?.[0] || 'id'
+
+    if (!(language in app.data.categories)) {
+      return sendBadRequest(reply, 'The language you requested is not available yet.')
+    }
+
     const { slug } = request.params
     const category = (app.data.categories[language] as CategoryType[]).find((i) => i.slug === slug)
 
@@ -54,6 +59,11 @@ export const detail = (app: FastifyInstance) => {
     reply: FastifyReply
   ) => {
     const language = request.languages()?.[0] || 'id'
+
+    if (!(language in app.data.categories)) {
+      return sendBadRequest(reply, 'The language you requested is not available yet.')
+    }
+
     const { slug, id } = request.params
     const category = (app.data.categories[language] as CategoryType[]).find((i) => i.slug === slug)
     const index = Number(id) - 1
